@@ -26,6 +26,10 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Arena.io — 2D PvP Arena" },
       { name: "description", content: "Create or join a private arena and battle your friends in real time." },
+      { property: "og:title", content: "Arena.io — 2D PvP Arena" },
+      { property: "og:description", content: "Join the public arena, create private battles, and equip weapons and gear." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Index,

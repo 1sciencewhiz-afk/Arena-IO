@@ -145,16 +145,12 @@ export function isWeaponId(v: unknown): v is WeaponId {
 }
 
 export function rollRandomWeapon(rng: () => number = Math.random): WeaponId {
-  const total = ALL_WEAPONS.reduce(
-    (acc, id) => acc + RARITY_META[WEAPONS[id].rarity].weight,
-    0,
-  );
-  let r = rng() * total;
-  for (const id of ALL_WEAPONS) {
-    r -= RARITY_META[WEAPONS[id].rarity].weight;
-    if (r <= 0) return id;
-  }
-  return "pistol";
+  const rarities = Object.keys(RARITY_META) as Rarity[];
+  const total = rarities.reduce((sum, rarity) => sum + RARITY_META[rarity].weight, 0);
+  let roll = rng() * total;
+  const rarity = rarities.find((id) => { roll -= RARITY_META[id].weight; return roll < 0; }) ?? "legendary";
+  const pool = ALL_WEAPONS.filter((id) => WEAPONS[id].rarity === rarity);
+  return pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))] ?? "pistol";
 }
 
 export type UpgradeId = "damage" | "cooldown" | "speed" | "health" | "armour";

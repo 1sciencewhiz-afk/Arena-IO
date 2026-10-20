@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+export { sanitizeGear } from "./loadout-rules";
+import { sanitizeGear } from "./loadout-rules";
 import {
   ZERO_UPGRADES,
   STARTING_WEAPONS,
@@ -31,17 +33,6 @@ function sanitizeWeaponArr(v: unknown, fallback: WeaponId[]): WeaponId[] {
   const out: WeaponId[] = [];
   for (const x of v) if (isWeaponId(x) && !out.includes(x)) out.push(x);
   return out.length ? out : [...fallback];
-}
-
-export function sanitizeGear(v: unknown): GearCounts {
-  const out: GearCounts = {};
-  if (v && typeof v === "object") {
-    for (const [k, n] of Object.entries(v as Record<string, unknown>)) {
-      const c = Math.floor(Number(n) || 0);
-      if (isGearId(k) && c > 0) out[k] = Math.min(9999, c);
-    }
-  }
-  return out;
 }
 
 export function useAuthUser() {
@@ -97,7 +88,7 @@ export function useProfile(userId: string | null) {
     return () => { cancelled = true; };
   }, [userId, version]);
 
-  return { profile, refresh };
+  return { profile, refresh, setProfile };
 }
 
 export async function signUpWithUsername(username: string, password: string) {
@@ -144,7 +135,9 @@ export async function saveProfileProgress(
     gear?: GearCounts;
   },
 ) {
-  await supabase.from("profiles").update(patch).eq("user_id", userId);
+  const { data, error } = await supabase.from("profiles").update(patch).eq("user_id", userId).select("user_id").single();
+  if (error) throw error;
+  if (!data) throw new Error("Progress could not be saved. Please try again.");
 }
 
 export function useIsAdmin(userId: string | null) {

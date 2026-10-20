@@ -8,6 +8,11 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "Sign in — Arena.io" },
+      { name: "description", content: "Sign in to Arena.io to keep your weapons, gear and upgrades." },
+      { property: "og:title", content: "Sign in — Arena.io" },
+      { property: "og:description", content: "Keep your Arena.io weapons, gear and upgrades with a player account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

@@ -8,6 +8,8 @@ export const Route = createFileRoute("/how-to-play")({
       { name: "description", content: "Controls, weapons, upgrades and tips for Arena.io 2D PvP." },
       { property: "og:title", content: "How to Play — Arena.io" },
       { property: "og:description", content: "Controls, weapons, upgrades and tips for Arena.io 2D PvP." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: HowToPlayPage,

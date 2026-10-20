@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ZERO_UPGRADES,
   STARTING_WEAPONS,
@@ -59,7 +59,7 @@ function writeGuest(l: Loadout) {
 }
 
 export function useLoadout(userId: string | null) {
-  const { profile, refresh } = useProfile(userId);
+  const { profile, setProfile } = useProfile(userId);
   const [guest, setGuest] = useState<Loadout>(() => defaultLoadout());
 
   // Hydrate guest state after mount to avoid SSR mismatch
@@ -82,9 +82,13 @@ export function useLoadout(userId: string | null) {
   }, [userId, profile, guest]);
 
   const ready = !userId || !!profile;
+  const latest = useRef(loadout);
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  useEffect(() => { latest.current = loadout; }, [loadout]);
 
-  const update = async (patch: Partial<Loadout>) => {
-    const next: Loadout = { ...loadout, ...patch };
+  const update = (patch: Partial<Loadout>) => {
+    const task = queue.current.catch(() => {}).then(async () => {
+    const next: Loadout = { ...latest.current, ...patch };
     // Enforce invariants
     // Players carry only their hotbar (max 4 weapons); no storage.
     next.hotbar = next.hotbar.filter((w, i, a) => !isGearId(w) && a.indexOf(w) === i).slice(0, MAX_HOTBAR);
@@ -103,11 +107,15 @@ export function useLoadout(userId: string | null) {
         hotbar: next.hotbar,
         gear: next.gear,
       });
-      refresh();
+      setProfile((current) => current ? { ...current, kill_points: next.killPoints, upgrades: next.upgrades, inventory: next.inventory, storage_weapons: [], hotbar: next.hotbar, gear: next.gear } : current);
     } else {
       setGuest(next);
       writeGuest(next);
     }
+    latest.current = next;
+    });
+    queue.current = task;
+    return task;
   };
 
   return { loadout, update, ready };
