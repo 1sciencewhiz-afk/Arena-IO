@@ -1,3 +1,5 @@
-- [ ] Finish Gear Store instructions and uncluttered phone gear controls.
-- [ ] Add rule tests for gear exclusivity, quantities, prices, rarity, and temporary field weapons.
-- [ ] Test store purchases, gear use, and restored weapons; correct failures and repeat.
+- [x] Finish Gear Store instructions and uncluttered phone gear controls.
+- [x] Add rule tests for gear exclusivity, quantities, prices, rarity, and temporary field weapons.
+- [x] Test guest purchases, gear use, safe spawns, field replacement and restored weapons; correct failures and repeat (7 rule tests and browser flow passed).
+- [ ] Verify signed-in saving and admin player listing — blocked: requesting user has no matching account session; needs sign-in in preview.
+- [ ] Verify battlefield slot restoration on death in a multiplayer fight — leaving/rejoining and restoration rules passed; combat death not exercised.
