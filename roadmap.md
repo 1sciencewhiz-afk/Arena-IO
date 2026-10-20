@@ -1,0 +1,3 @@
+- [ ] Finish Gear Store instructions and uncluttered phone gear controls.
+- [ ] Add rule tests for gear exclusivity, quantities, prices, rarity, and temporary field weapons.
+- [ ] Test store purchases, gear use, and restored weapons; correct failures and repeat.
