@@ -8,6 +8,7 @@ import { TouchControls } from "@/components/arena/TouchControls";
 import { HowToPlayContent } from "@/components/arena/HowToPlayContent";
 import { useAuthUser, useProfile, useIsAdmin } from "@/lib/arena/auth";
 import { useLoadout, type Loadout } from "@/lib/arena/loadout";
+import { composeFieldHotbar } from "@/lib/arena/loadout-rules";
 import {
   WEAPONS,
   WEAPON_ORDER,
@@ -48,7 +49,15 @@ import {
 
 export const Route = createFileRoute("/room/$code")({
   head: () => ({
-    meta: [{ title: "Arena Room" }, { name: "robots", content: "noindex" }],
+    meta: [
+      { title: "Battle Room — Arena.io" },
+      { name: "description", content: "Fight in Arena.io with your equipped weapons, purchased gear and safe-zone respawns." },
+      { property: "og:title", content: "Battle Room — Arena.io" },
+      { property: "og:description", content: "Live Arena.io battles with weapons, gear and safe-zone respawns." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
   }),
   component: RoomPage,
 });
@@ -288,13 +297,7 @@ function RoomPage() {
 
   updateLoadoutRef.current = updateLoadout;
   function composeHotbar() {
-    const base = baseHotbarRef.current;
-    const out: WeaponId[] = [];
-    for (let i = 0; i < 4; i++) {
-      const w = fieldSlotsRef.current[i] ?? base[i];
-      if (w && !out.includes(w)) out.push(w);
-    }
-    hotbarRef.current = out.length ? out : ["pistol"];
+    hotbarRef.current = composeFieldHotbar(baseHotbarRef.current, fieldSlotsRef.current);
     setHotbarUi([...hotbarRef.current]);
     if (!hotbarRef.current.includes(weaponRef.current)) {
       weaponRef.current = hotbarRef.current[0];
@@ -425,12 +428,16 @@ function RoomPage() {
       const t = performance.now() / 1000;
       if (t - (lastFireRef.current[id] ?? -999) < 1) return;
       lastFireRef.current[id] = t;
-      const g = { kind: w.gear!, x: self.x, y: self.y, r: w.radius, life: w.lifetime, owner: me.id, aim: currentAimAngle(self) };
+      if (!w.gear) return;
+      const g = { kind: w.gear, x: self.x, y: self.y, r: w.radius, life: w.lifetime, owner: me.id, aim: currentAimAngle(self) };
       applyGear(g);
       channelRef.current?.send({ type: "broadcast", event: "gear", payload: g });
       gearCountsRef.current = { ...gearCountsRef.current, [id]: have - 1 };
       setGearUi({ ...gearCountsRef.current });
-      void updateLoadoutRef.current({ gear: { ...gearCountsRef.current } });
+      Promise.resolve(updateLoadoutRef.current({ gear: { ...gearCountsRef.current } })).catch(() => {
+        setLootMsg("Gear use could not be saved. Check your connection.");
+        window.setTimeout(() => setLootMsg(null), 2500);
+      });
     };
 
     function applyGear(g: { kind: GearKind; x: number; y: number; r: number; life: number; owner: string; aim: number }) {
@@ -498,13 +505,14 @@ function RoomPage() {
         if (targetId === me.id) {
           // Weapons picked up on the field are lost on death
           fieldSlotsRef.current = [null, null, null, null];
+          setLootPick(null);
           composeHotbar();
           streakRef.current = 0;
           buffRef.current = { speedUntil: 0, dmgUntil: 0 };
           setTimeout(() => {
             const self = playersRef.current.get(me.id);
             if (self) {
-              self.maxHp = maxHp(self.upgrades);
+              self.maxHp = isAdminRef.current ? ADMIN_HP : maxHp(self.upgrades);
               self.hp = self.maxHp;
               const sp = safeSpawn(world);
               self.x = sp.x; self.y = sp.y;
@@ -2124,16 +2132,19 @@ function RoomPage() {
             </div>
             {/* Gear bar */}
             {GEAR_IDS.some((id) => (gearUi[id] ?? 0) > 0) && (
-              <div className={`flex flex-wrap gap-1.5 ${isTouch ? "fixed left-1/2 top-2 z-40 -translate-x-1/2" : ""}`}>
+              <div aria-label="Purchased gear" className={`flex gap-1.5 ${isTouch ? "fixed inset-x-2 top-28 z-40 overflow-x-auto bg-background/70 p-1 backdrop-blur" : "flex-wrap"}`}>
                 {GEAR_IDS.map((id, i) => (gearUi[id] ?? 0) > 0 && (
-                  <button
+                  <Button
                     key={id}
+                    variant="secondary"
+                    size="sm"
+                    aria-label={`Use ${WEAPONS[id].name}`}
                     onClick={() => useGearRef.current(id)}
-                    className="rounded-md border border-primary/40 bg-background/80 px-2 py-1 text-[11px] font-semibold text-foreground hover:bg-primary/10"
+                    className="h-10 shrink-0 border border-primary/40 px-2 text-[11px]"
                   >
                     {WEAPONS[id].name} ×{gearUi[id]}
                     {!isTouch && <span className="ml-1 font-mono text-[9px] text-foreground/40">{(i + 5) % 10}</span>}
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}

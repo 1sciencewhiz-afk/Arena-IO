@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   WEAPONS,
@@ -30,61 +30,77 @@ type Props = {
 };
 
 export function Armory({ loadout, update, isGuest }: Props) {
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const save = async (patch: Partial<Loadout>) => {
+    if (savingRef.current) return false;
+    savingRef.current = true;
+    setSaving(true);
+    setSaveError(null);
+    try { await update(patch); return true; }
+    catch (error) { setSaveError(error instanceof Error ? error.message : "Purchase could not be saved. Try again."); return false; }
+    finally { savingRef.current = false; setSaving(false); }
+  };
   const [flash, setFlash] = useState<null | { weapon: WeaponId; isNew: boolean }>(null);
 
-  const buyUpgrade = (id: UpgradeId) => {
+  const buyUpgrade = async (id: UpgradeId) => {
+    if (savingRef.current) return;
     const lvl = loadout.upgrades[id] ?? 0;
     if (lvl >= UPGRADE_MAX[id]) return;
     const cost = upgradeCost(lvl);
     if (loadout.killPoints < cost) return;
     const upgrades: Upgrades = { ...loadout.upgrades, [id]: lvl + 1 };
-    update({ killPoints: loadout.killPoints - cost, upgrades });
+    await save({ killPoints: loadout.killPoints - cost, upgrades });
   };
 
   const [pending, setPending] = useState<WeaponId | null>(null);
   const carried = loadout.hotbar.slice(0, MAX_HOTBAR);
 
-  const roll = () => {
-    if (pending || loadout.killPoints < WEAPON_ROLL_COST) return;
+  const roll = async () => {
+    if (savingRef.current || pending || loadout.killPoints < WEAPON_ROLL_COST) return;
     let pick: WeaponId = rollRandomWeapon();
     let guard = 0;
     while (carried.includes(pick) && guard++ < 40) pick = rollRandomWeapon();
     if (carried.includes(pick)) {
-      update({ killPoints: loadout.killPoints - 1 });
+      if (!await save({ killPoints: loadout.killPoints - 1 })) return;
       setFlash({ weapon: pick, isNew: false });
       setTimeout(() => setFlash(null), 2200);
       return;
     }
     const killPoints = loadout.killPoints - WEAPON_ROLL_COST;
     if (carried.length < MAX_HOTBAR) {
-      update({ killPoints, hotbar: [...carried, pick] });
+      if (!await save({ killPoints, hotbar: [...carried, pick] })) return;
       setFlash({ weapon: pick, isNew: true });
       setTimeout(() => setFlash(null), 2400);
     } else {
-      update({ killPoints });
+      if (!await save({ killPoints })) return;
       setPending(pick);
     }
   };
 
-  const replaceWith = (old: WeaponId) => {
-    if (!pending) return;
-    update({ hotbar: carried.map((x) => (x === old ? pending : x)) });
+  const replaceWith = async (old: WeaponId) => {
+    if (!pending || savingRef.current) return;
+    if (!await save({ hotbar: carried.map((x) => (x === old ? pending : x)) })) return;
     setFlash({ weapon: pending, isNew: true });
     setTimeout(() => setFlash(null), 2400);
     setPending(null);
   };
 
-  const buyGear = (id: GearId) => {
+  const buyGear = async (id: GearId) => {
+    if (savingRef.current) return;
     const price = GEAR_PRICE[id];
     if (loadout.killPoints < price) return;
     const gear = { ...loadout.gear, [id]: (loadout.gear[id] ?? 0) + 1 };
-    update({ killPoints: loadout.killPoints - price, gear });
+    await save({ killPoints: loadout.killPoints - price, gear });
   };
 
   const maxHpPreview = maxHp(loadout.upgrades || ZERO_UPGRADES);
 
   return (
     <div className="space-y-4">
+      {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
+      <fieldset disabled={saving} className="min-w-0 space-y-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-foreground/10 bg-foreground/5 p-4">
         <div>
@@ -136,7 +152,7 @@ export function Armory({ loadout, update, isGuest }: Props) {
           </p>
           <Button
             className="w-full"
-            disabled={loadout.killPoints < WEAPON_ROLL_COST}
+            disabled={!!pending || loadout.killPoints < WEAPON_ROLL_COST}
             onClick={roll}
           >
             Open crate · {WEAPON_ROLL_COST} pts
@@ -227,6 +243,7 @@ export function Armory({ loadout, update, isGuest }: Props) {
           Playing as guest — progress is saved on this device only.
         </p>
       )}
+      </fieldset>
     </div>
   );
 }

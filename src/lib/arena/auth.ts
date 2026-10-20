@@ -88,7 +88,7 @@ export function useProfile(userId: string | null) {
     return () => { cancelled = true; };
   }, [userId, version]);
 
-  return { profile, refresh };
+  return { profile, refresh, setProfile };
 }
 
 export async function signUpWithUsername(username: string, password: string) {
