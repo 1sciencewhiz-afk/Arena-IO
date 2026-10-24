@@ -1,3 +1,5 @@
+- [ ] Make placed turrets acquire enemies and fire synchronized bullets.
+- [ ] Add ranged magazines, automatic reload cooldowns, and an ammunition display; run rule and gameplay tests.
 - [x] Finish Gear Store instructions and uncluttered phone gear controls.
 - [x] Add rule tests for gear exclusivity, quantities, prices, rarity, and temporary field weapons.
 - [x] Test guest purchases, gear use, safe spawns, field replacement and restored weapons; correct failures and repeat (7 rule tests and browser flow passed).
