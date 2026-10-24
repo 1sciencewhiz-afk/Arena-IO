@@ -1007,6 +1007,7 @@ function RoomPage() {
       if (now < b.nextShotAt) return;
       const target = nearestEnemy(b.owner, b.x, b.y, 420);
       if (!target) { b.nextShotAt = now + 200; return; }
+      if (!takeRound(b.id, "pistol", now)) return;
       b.nextShotAt = now + 650;
       const ang = Math.atan2(target.y - b.y, target.x - b.x);
       const pw = WEAPONS.pistol;
@@ -1157,6 +1158,8 @@ function RoomPage() {
         if (dist > def.range) continue;
         if (!w.melee && !seen) continue;               // don't shoot through walls
         if (!st.striking && dist > def.range * 0.6) continue; // stay hidden until the ambush
+        if (inSafeZone(world, bot.x, bot.y) || inSafeZone(world, focus.x, focus.y)) continue;
+        if (!takeRound(bot.id, def.weapon, now)) continue;
         st.lastFire = now;
 
 
@@ -1216,6 +1219,7 @@ function RoomPage() {
     function tryFire(now: number) {
       const self = playersRef.current.get(me.id);
       if (!self || self.hp <= 0) return;
+      if (inSafeZone(world, self.x, self.y)) return;
       if (!fireRef.current) return;
       const wId = weaponRef.current;
       if (!hotbarRef.current.includes(wId)) return;
@@ -1225,6 +1229,7 @@ function RoomPage() {
       const cd = w.cooldown * cooldownMult(self.upgrades);
       if (t - lastFireRef.current[w.id] < cd) return;
       if (w.id === "sniper") return; // release-to-fire
+      if (!takeRound(me.id, w.id, now, cooldownMult(self.upgrades))) return;
       lastFireRef.current[w.id] = t;
       const ang = currentAimAngle(self);
       const dmgScale = dmgMult(self.upgrades) * (buffRef.current.dmgUntil > now ? 2 : 1);
@@ -1360,7 +1365,7 @@ function RoomPage() {
     function turretFire(b: Projectile, now: number) {
       if (inSafeZone(world, b.x, b.y)) return;
       const target = Array.from(playersRef.current.values())
-        .filter((p) => isEnemyOf(b.owner, p) && !inSafeZone(world, p.x, p.y) && losClear(b.x, b.y, p.x, p.y))
+        .filter((p) => isEnemyOf(b.owner, p) && Math.hypot(p.x - b.x, p.y - b.y) <= TURRET_RANGE && !inSafeZone(world, p.x, p.y) && losClear(b.x, b.y, p.x, p.y))
         .sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y))[0];
       if (!target || !turretCanFire(now, b.armed ?? b.born + 700, b.nextShotAt ?? 0, Math.hypot(target.x - b.x, target.y - b.y), true, false)) return;
       if (!takeRound(b.id, "pistol", now)) return;
