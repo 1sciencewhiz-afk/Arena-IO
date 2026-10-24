@@ -23,6 +23,7 @@ export function HowToPlayContent() {
               <li><b>1–4</b> — switch hotbar weapon</li>
               <li><b>5–0</b> — use purchased gear</li>
               <li><b>Sniper</b> — hold to charge, release to fire</li>
+              <li><b>Reloading</b> — ranged magazines refill automatically when empty; Fire Rate upgrades shorten the wait</li>
             </ul>
           </div>
           <div className="rounded-lg border border-foreground/10 bg-foreground/5 p-3">
@@ -48,7 +49,7 @@ export function HowToPlayContent() {
             if (w.splash) meta.push(`splash ${w.splash}`);
             if (w.charge) meta.push(`charge ${w.charge}s`);
             if (w.melee) meta.push(`melee range ${w.melee.range}`);
-            if (w.placeable) meta.push(`mine`);
+            if (w.placeable) meta.push(id === "turret" ? "auto-firing turret" : "mine");
             if (w.homing) meta.push(`homing`);
             if (w.bouncing) meta.push(`bouncing`);
             if (w.pierce) meta.push(`pierces`);

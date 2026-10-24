@@ -9,6 +9,7 @@ import { HowToPlayContent } from "@/components/arena/HowToPlayContent";
 import { useAuthUser, useProfile, useIsAdmin } from "@/lib/arena/auth";
 import { useLoadout, type Loadout } from "@/lib/arena/loadout";
 import { composeFieldHotbar } from "@/lib/arena/loadout-rules";
+import { consumeRound, refreshMagazine, reloadSpec, turretCanFire, TURRET_RANGE, type Magazine } from "@/lib/arena/combat-rules";
 import {
   WEAPONS,
   WEAPON_ORDER,
@@ -166,6 +167,7 @@ function RoomPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roundWinnerId]);
   const [weaponUi, setWeaponUi] = useState<WeaponId>("pistol");
+  const [ammoUi, setAmmoUi] = useState<{ rounds: number; capacity: number; remaining: number } | null>(null);
   const [hpUi, setHpUi] = useState({ hp: 100, max: 100 });
   const [matchKills, setMatchKills] = useState(0);
   const [isTouch, setIsTouch] = useState(false);
@@ -253,6 +255,7 @@ function RoomPage() {
   const channelRef = useRef<RealtimeChannel | null>(null);
   const weaponRef = useRef<WeaponId>("pistol");
   const lastFireRef = useRef<Record<WeaponId, number>>(emptyCooldowns());
+  const magazinesRef = useRef<Map<string, Magazine>>(new Map());
   const chargeStartRef = useRef<number | null>(null);
   const upgradesRef = useRef<Upgrades>({ ...ZERO_UPGRADES });
   const hotbarRef = useRef<WeaponId[]>(["pistol"]);
@@ -386,6 +389,7 @@ function RoomPage() {
     };
     playersRef.current.set(me.id, me);
     setHpUi({ hp: me.hp, max: me.maxHp });
+    magazinesRef.current.clear();
 
     const channel = supabase.channel(`arena:room:${code}`, {
       config: {
@@ -508,6 +512,8 @@ function RoomPage() {
           setLootPick(null);
           composeHotbar();
           streakRef.current = 0;
+          magazinesRef.current.clear();
+          chargeStartRef.current = null;
           buffRef.current = { speedUntil: 0, dmgUntil: 0 };
           setTimeout(() => {
             const self = playersRef.current.get(me.id);
@@ -742,11 +748,13 @@ function RoomPage() {
     function fireSniperRelease() {
       const self = playersRef.current.get(me.id);
       if (!self || self.hp <= 0) return;
+      if (inSafeZone(world, self.x, self.y)) return;
       const w = WEAPONS.sniper;
       const now = performance.now();
       const t = now / 1000;
       const cd = w.cooldown * cooldownMult(self.upgrades);
       if (t - lastFireRef.current.sniper < cd) return;
+      if (!takeRound(me.id, "sniper", now, cooldownMult(self.upgrades))) return;
       lastFireRef.current.sniper = t;
       const chargedMs = chargeStartRef.current ? now - chargeStartRef.current : 0;
       const chargeRatio = Math.min(1, chargedMs / ((w.charge ?? 0.6) * 1000));
@@ -1342,6 +1350,25 @@ function RoomPage() {
       return rest as Projectile;
     }
 
+    function takeRound(owner: string, weapon: WeaponId, now: number, multiplier = 1) {
+      const key = `${owner}:${weapon}`;
+      const shot = consumeRound(weapon, magazinesRef.current.get(key), now, multiplier);
+      if (shot.state) magazinesRef.current.set(key, shot.state);
+      return shot.fired;
+    }
+
+    function turretFire(b: Projectile, now: number) {
+      if (inSafeZone(world, b.x, b.y)) return;
+      const target = Array.from(playersRef.current.values())
+        .filter((p) => isEnemyOf(b.owner, p) && !inSafeZone(world, p.x, p.y) && losClear(b.x, b.y, p.x, p.y))
+        .sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y))[0];
+      if (!target || !turretCanFire(now, b.armed ?? b.born + 700, b.nextShotAt ?? 0, Math.hypot(target.x - b.x, target.y - b.y), true, false)) return;
+      if (!takeRound(b.id, "pistol", now)) return;
+      b.nextShotAt = now + 350;
+      b.seek = Math.atan2(target.y - b.y, target.x - b.x);
+      spawnOwnedBullet(b.owner, b.ownerColor, "pistol", b.x, b.y, b.seek, WEAPONS.pistol.dmg * b.dmg / WEAPONS.turret.dmg, now, b.id);
+    }
+
     /** Projectiles are stopped by terrain, and opposing shots cancel each other out. */
     function resolveProjectileWorld(now: number) {
       const dead = new Set<string>();
@@ -1350,7 +1377,7 @@ function RoomPage() {
       // 1. Terrain — only the owner resolves, then tells everyone
       for (const b of list) {
         if (!isMine(b.owner)) continue;
-        if (b.weapon === "mine" || WEAPONS[b.weapon]?.summon || b.radius <= 0) continue;
+        if (WEAPONS[b.weapon]?.placeable || WEAPONS[b.weapon]?.summon || b.radius <= 0) continue;
         // Shots dissolve at the edge of a respawn safe zone
         if (inSafeZone(world, b.x, b.y)) {
           dead.add(b.id);
@@ -1435,12 +1462,22 @@ function RoomPage() {
     let raf = 0;
     let last = performance.now();
     let lastBroadcast = 0;
+    let lastAmmoUi = 0;
 
     function step(now: number) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
       const self = playersRef.current.get(me.id);
+      if (now - lastAmmoUi >= 100) {
+        lastAmmoUi = now;
+        const id = weaponRef.current;
+        const key = `${me.id}:${id}`;
+        const state = refreshMagazine(id, magazinesRef.current.get(key), now);
+        const spec = reloadSpec(id);
+        if (state) magazinesRef.current.set(key, state);
+        setAmmoUi(state && spec ? { rounds: state.rounds, capacity: spec.capacity, remaining: Math.max(0, state.reloadUntil - now) / 1000 } : null);
+      }
       if (self && self.hp > 0) {
         // Admin: high but finite health pool
         if (isAdminRef.current) {
@@ -1532,7 +1569,7 @@ function RoomPage() {
         b.px = b.x; b.py = b.y;
         // Lifetime / fuse
         if (now - b.born > b.lifetime) {
-          if (b.splash && isMine(b.owner)) explode(b);
+          if (b.splash && b.weapon !== "turret" && isMine(b.owner)) explode(b);
           continue;
         }
         if (b.fuseAt && now >= b.fuseAt && isMine(b.owner)) {
@@ -1627,6 +1664,11 @@ function RoomPage() {
         }
 
         if (isMine(b.owner)) {
+          if (b.weapon === "turret") {
+            turretFire(b, now);
+            alive.push(b);
+            continue;
+          }
           unitFire(b, now);
           // Mine arms then triggers
           if (b.weapon === "mine") {
@@ -1859,7 +1901,14 @@ function RoomPage() {
 
       for (const b of projectilesRef.current) {
         ctx.fillStyle = b.ownerColor || "#fff";
-        if (b.weapon === "mine") {
+        if (b.weapon === "turret") {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.seek ?? 0);
+          ctx.fillRect(-b.radius, -b.radius, b.radius * 2, b.radius * 2);
+          ctx.fillRect(0, -3, b.radius + 14, 6);
+          ctx.restore();
+        } else if (b.weapon === "mine") {
           ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = "rgba(255,255,255,0.7)";
           ctx.lineWidth = 2;
@@ -2092,6 +2141,11 @@ function RoomPage() {
               {lootMsg && (
                 <div className="pointer-events-none absolute left-1/2 top-4 z-20 -translate-x-1/2 rounded-lg bg-primary/90 px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-lg">
                   {lootMsg}
+                </div>
+              )}
+              {ammoUi && (
+                <div role="status" aria-label="Weapon ammunition" className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded border border-foreground/20 bg-background/90 px-3 py-1 text-xs font-mono text-foreground">
+                  {WEAPONS[weaponUi].name} · {ammoUi.remaining > 0 ? `Reloading ${ammoUi.remaining.toFixed(1)}s` : `${ammoUi.rounds} / ${ammoUi.capacity}`}
                 </div>
               )}
               {lootPick && (
