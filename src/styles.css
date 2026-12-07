@@ -26,11 +26,6 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
-  --color-arena-lime: var(--arena-lime);
-  --color-arena-coral: var(--arena-coral);
-  --color-arena-cyan: var(--arena-cyan);
-  --color-arena-ink: var(--arena-ink);
-  --color-arena-paper: var(--arena-paper);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -67,46 +62,39 @@
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.975 0.012 190);
-  --foreground: oklch(0.27 0.035 220);
+  --radius: 0.625rem;
+  --background: oklch(0.16 0.03 260);
+  --foreground: oklch(0.97 0.01 250);
   --card: oklch(1 0 0);
-  --card-foreground: var(--foreground);
+  --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
-  --popover-foreground: var(--foreground);
-  --primary: oklch(0.48 0.135 175);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.92 0.055 190);
-  --secondary-foreground: oklch(0.31 0.065 190);
-  --muted: oklch(0.94 0.018 190);
-  --muted-foreground: oklch(0.46 0.035 220);
-  --accent: oklch(0.93 0.08 85);
-  --accent-foreground: oklch(0.34 0.07 60);
-  --destructive: oklch(0.54 0.2 25);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.86 0.03 190);
-  --input: oklch(0.84 0.035 190);
-  --ring: var(--primary);
-  --chart-1: oklch(0.65 0.2 25);
-  --chart-2: var(--primary);
-  --chart-3: oklch(0.65 0.15 240);
-  --chart-4: oklch(0.87 0.16 90);
-  --chart-5: oklch(0.65 0.17 340);
-  --sidebar: var(--card);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--secondary);
-  --sidebar-accent-foreground: var(--secondary-foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-  --arena-lime: oklch(0.88 0.19 130);
-  --arena-coral: oklch(0.67 0.21 25);
-  --arena-cyan: oklch(0.77 0.13 210);
-  --arena-ink: oklch(0.27 0.035 220);
-  --arena-paper: oklch(1 0 0);
-  --arena-grid: oklch(0.27 0.035 220 / 0.045);
-  --shadow-arcade: 0 4px 0 oklch(0.27 0.035 220 / 0.12);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.75 0.22 145);
+  --primary-foreground: oklch(0.12 0.03 260);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
 }
 
 .dark {
@@ -155,28 +143,27 @@
   }
 }
 
-/* Arcade surfaces and motion are shared by the lobby, shop and account pages. */
-body { font-family: "Trebuchet MS", "Avenir Next", sans-serif; letter-spacing: 0; }
-.arcade-lobby {
-  background-image: linear-gradient(var(--arena-grid) 1px, transparent 1px), linear-gradient(90deg, var(--arena-grid) 1px, transparent 1px);
-  background-size: 28px 28px;
+/* Edge-only ambient color; the original interface and canvas remain unchanged. */
+:root, .dark {
+  --edge-green: oklch(0.75 0.22 145 / 0.19);
+  --edge-cyan: oklch(0.75 0.16 215 / 0.17);
+  --edge-rose: oklch(0.7 0.19 345 / 0.14);
+  --edge-clear: oklch(0.16 0.03 260 / 0);
+  --edge-wash: linear-gradient(90deg, var(--edge-green), var(--edge-clear) 9%, var(--edge-clear) 91%, var(--edge-cyan)), linear-gradient(180deg, var(--edge-cyan), var(--edge-clear) 10%, var(--edge-clear) 90%, var(--edge-rose));
 }
-.arcade-header { border-bottom: 2px solid var(--border); }
-.arcade-title { text-shadow: 3px 3px 0 var(--arena-lime); }
-.arcade-entry { background: var(--arena-lime); color: var(--arena-ink); box-shadow: var(--shadow-arcade); }
-.arcade-entry:hover { background: var(--arena-lime); transform: translateY(-2px); }
-.arcade-panel { background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--arena-cyan); border-radius: 8px; }
-.arcade-panel-coral { border-top-color: var(--arena-coral); }
-.arcade-armory > fieldset > div { border-radius: 8px; background-color: var(--card); border-color: var(--border); }
-.arcade-armory > fieldset > div:first-child { background: var(--secondary); border: 0; border-radius: 0; border-left: 4px solid var(--primary); }
-.arcade-armory > fieldset > div.grid { background: transparent; }
-.arcade-armory > fieldset > div.grid > div { background: var(--card); border-radius: 8px; border-color: var(--border); }
-.arcade-armory h3 { color: var(--foreground); font-weight: 800; font-size: 13px; }
-.arcade-armory > fieldset > div > div.grid > div { background: var(--background); }
-.arcade-fighter { animation: fighter-bob 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.arcade-fighter:nth-child(2) { animation-delay: -0.8s; }
-.arcade-fighter:nth-child(3) { animation-delay: -1.6s; }
-.arcade-reveal { animation: arcade-enter 450ms ease-out both; }
-@keyframes fighter-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-@keyframes arcade-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .arcade-fighter, .arcade-reveal { animation: none; } .arcade-entry:hover { transform: none; } }
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  background: var(--edge-wash);
+  animation: edge-color-drift 18s linear infinite;
+}
+@keyframes edge-color-drift {
+  0%, 100% { filter: hue-rotate(0deg); opacity: 0.75; }
+  50% { filter: hue-rotate(100deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; opacity: 0.75; }
+}
