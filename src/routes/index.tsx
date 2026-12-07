@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { ArrowUpRight, Radio, Swords, Users } from "lucide-react";
+import { ArcadeFighters } from "@/components/arena/ArcadeFighters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { subscribeLobby, type LobbyRoom } from "@/lib/arena/lobby";
@@ -89,10 +91,10 @@ function Index() {
   const otherRooms = rooms.filter((r) => r.code !== PUBLIC_ROOM_CODE);
 
   return (
-    <div className="min-h-screen bg-background px-4 text-foreground">
-      <div className="mx-auto w-full max-w-6xl space-y-8 py-10">
+    <div className="arcade-lobby min-h-screen bg-background px-4 text-foreground">
+      <div className="mx-auto w-full max-w-6xl space-y-6 py-6 sm:py-8">
         {/* Account bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-2.5 text-sm">
+        <div className="arcade-header flex flex-wrap items-center justify-between gap-2 pb-4 text-sm">
           <div className="flex items-center gap-2">
             <span className={`inline-block h-2 w-2 rounded-full ${userId ? "bg-primary" : "bg-foreground/30"}`} />
             <span className="text-foreground/70">
@@ -103,7 +105,7 @@ function Index() {
                 : "…"}
             </span>
             {isAdmin && (
-              <span className="ml-1 rounded bg-yellow-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-yellow-400">
+              <span className="ml-1 rounded bg-accent px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-foreground">
                 Admin
               </span>
             )}
@@ -122,48 +124,51 @@ function Index() {
           </div>
         </div>
 
-        <div className="relative text-center">
-          <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
+        <div className="arcade-reveal relative flex flex-wrap items-center justify-between gap-3 py-2">
+          <h1 className="arcade-title text-5xl font-black sm:text-6xl">
             ARENA<span className="text-primary">.io</span>
           </h1>
-          <p className="mt-3 text-sm text-foreground/60">
+          <p className="text-sm text-muted-foreground">
             Real-time 2D PvP. Build your loadout, then jump in.
           </p>
           <Link
             to="/how-to-play"
-            className="mt-3 inline-block text-xs font-semibold text-primary underline-offset-4 hover:underline sm:absolute sm:right-0 sm:top-1 sm:mt-0"
+            className="inline-flex items-center gap-2 text-sm font-bold text-primary underline-offset-4 hover:underline"
           >
             How to play →
           </Link>
         </div>
 
         {/* Public Arena CTA */}
-        <button
+        <Button
           onClick={() => go(PUBLIC_ROOM_CODE, "Public Arena")}
-          className="group flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-primary/40 bg-gradient-to-r from-primary/20 to-primary/5 p-5 text-left transition hover:border-primary hover:from-primary/30"
+          className="arcade-entry arcade-reveal group relative flex h-auto min-h-36 w-full justify-between gap-3 overflow-hidden rounded-lg border-0 p-5 text-left whitespace-normal transition-transform sm:p-7"
         >
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-lg font-black tracking-tight">PUBLIC ARENA</span>
-              <span className="rounded-md bg-primary/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+            <div className="flex flex-wrap items-center gap-2">
+              <Radio className="h-5 w-5" />
+              <span className="text-xl font-black sm:text-2xl">PUBLIC ARENA</span>
+              <span className="rounded bg-arena-ink/10 px-2 py-1 text-[10px] font-bold uppercase text-arena-ink">
                 No code needed
               </span>
             </div>
-            <p className="mt-1 truncate text-xs text-foreground/60">
+            <p className="mt-2 text-xs font-medium text-arena-ink/80">
               {publicRoom && publicRoom.players.length > 0
                 ? `${publicRoom.players.length} player${publicRoom.players.length === 1 ? "" : "s"} in the arena: ${publicRoom.players.join(", ")}`
                 : "Be the first one in — open to everyone."}
             </p>
           </div>
-          <span className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition group-hover:scale-105">
-            JOIN →
+          <ArcadeFighters />
+          <span className="relative flex shrink-0 items-center gap-2 rounded-md bg-arena-ink px-3 py-3 text-sm font-bold text-arena-paper sm:px-5">
+            JOIN <ArrowUpRight />
           </span>
-        </button>
+        </Button>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-4 rounded-2xl border border-foreground/10 bg-foreground/5 p-6 backdrop-blur">
+          <div className="arcade-panel space-y-4 p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold"><Swords className="h-5 w-5 text-primary" /> Private battle</h2>
             <div>
-              <label className="mb-1.5 block text-xs uppercase tracking-wider text-foreground/60">
+              <label className="mb-1.5 block text-xs uppercase tracking-wider text-muted-foreground">
                 Nickname
               </label>
               <Input
@@ -177,7 +182,7 @@ function Index() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs uppercase tracking-wider text-foreground/60">
+              <label className="mb-1.5 block text-xs uppercase tracking-wider text-muted-foreground">
                 Room name (optional)
               </label>
               <Input
@@ -190,14 +195,16 @@ function Index() {
             </div>
 
             {/* Private room customisation */}
-            <div className="space-y-3 rounded-xl border border-foreground/10 bg-background/40 p-3">
-              <div className="text-xs uppercase tracking-wider text-foreground/60">Room settings</div>
+            <div className="space-y-3 border-y border-border py-4">
+              <div className="text-xs uppercase tracking-wider text-muted-foreground">Room settings</div>
 
               <div className="space-y-1.5">
-                <div className="text-[11px] text-foreground/50">Terrain</div>
+                <div className="text-[11px] text-muted-foreground">Terrain</div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {TERRAINS.map((t) => (
-                    <button
+                    <Button
+                      variant="outline"
+                      aria-pressed={cfg.terrain === t.id}
                       key={t.id}
                       type="button"
                       onClick={() => setCfg({ ...cfg, terrain: t.id })}
@@ -205,73 +212,79 @@ function Index() {
                       className={`rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
                         cfg.terrain === t.id
                           ? "border-primary bg-primary/20 text-foreground"
-                          : "border-foreground/10 text-foreground/60 hover:border-foreground/30"
+                          : "border-foreground/10 text-muted-foreground hover:border-foreground/30"
                       }`}
                     >
                       {t.label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <div className="text-[11px] text-foreground/50">Map size</div>
+                <div className="text-[11px] text-muted-foreground">Map size</div>
                 <div className="grid grid-cols-4 gap-1.5">
                   {(Object.keys(MAP_SIZES) as MapSizeId[]).map((s) => (
-                    <button
+                    <Button
+                      variant="outline"
+                      aria-pressed={cfg.size === s}
                       key={s}
                       type="button"
                       onClick={() => setCfg({ ...cfg, size: s })}
                       className={`rounded-lg border px-1 py-1.5 text-[11px] font-semibold transition ${
                         cfg.size === s
                           ? "border-primary bg-primary/20 text-foreground"
-                          : "border-foreground/10 text-foreground/60 hover:border-foreground/30"
+                          : "border-foreground/10 text-muted-foreground hover:border-foreground/30"
                       }`}
                     >
                       {MAP_SIZES[s].label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <div className="mb-1 text-[11px] text-foreground/60">Game mode</div>
+                <div className="mb-1 text-[11px] text-muted-foreground">Game mode</div>
                 <div className="grid grid-cols-3 gap-2">
                   {GAME_MODES.map((m) => (
-                    <button
+                    <Button
+                      variant="outline"
+                      aria-pressed={(cfg.mode ?? "classic") === m.id}
                       key={m.id}
                       type="button"
                       title={m.desc}
                       onClick={() => setCfg({ ...cfg, mode: m.id })}
                       className={`rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
-                        (cfg.mode ?? "classic") === m.id ? "border-primary bg-primary/20" : "border-foreground/10 text-foreground/50"
+                        (cfg.mode ?? "classic") === m.id ? "border-primary bg-primary/20" : "border-foreground/10 text-muted-foreground"
                       }`}
                     >
                       {m.label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setCfg({ ...cfg, bots: !cfg.bots })}
                   className={`flex-1 rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
-                    cfg.bots ? "border-primary bg-primary/20" : "border-foreground/10 text-foreground/50"
+                    cfg.bots ? "border-primary bg-primary/20" : "border-foreground/10 text-muted-foreground"
                   }`}
                 >
                   Bot squad {cfg.bots ? "ON" : "OFF"}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setCfg({ ...cfg, pickups: !cfg.pickups })}
                   className={`flex-1 rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
-                    cfg.pickups ? "border-primary bg-primary/20" : "border-foreground/10 text-foreground/50"
+                    cfg.pickups ? "border-primary bg-primary/20" : "border-foreground/10 text-muted-foreground"
                   }`}
                 >
                   Pickups {cfg.pickups ? "ON" : "OFF"}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -282,14 +295,14 @@ function Index() {
               Create private room
             </Button>
 
-            <div className="flex items-center gap-3 text-xs text-foreground/40">
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
               <div className="h-px flex-1 bg-foreground/10" />
               OR
               <div className="h-px flex-1 bg-foreground/10" />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-xs uppercase tracking-wider text-foreground/60">
+              <label className="block text-xs uppercase tracking-wider text-muted-foreground">
                 Join with code
               </label>
               <div className="flex gap-2">
@@ -307,12 +320,12 @@ function Index() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-6 backdrop-blur">
+          <div className="arcade-panel arcade-panel-coral p-5 sm:p-6">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-foreground/80">
-                Private rooms
+              <h2 className="flex items-center gap-2 text-lg font-extrabold text-foreground">
+                <Users className="h-5 w-5 text-arena-coral" /> Private rooms
               </h2>
-              <span className="text-xs text-foreground/40">{otherRooms.length} live</span>
+              <span className="text-xs text-muted-foreground">{otherRooms.length} live</span>
             </div>
             <ul className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
               {otherRooms.map((r) => (
@@ -323,11 +336,11 @@ function Index() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="truncate font-bold">{r.name}</span>
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-foreground/40">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                         {r.code}
                       </span>
                     </div>
-                    <div className="mt-0.5 truncate text-xs text-foreground/60">
+                    <div className="mt-0.5 truncate text-xs text-muted-foreground">
                       {r.players.length} player{r.players.length === 1 ? "" : "s"} ·{" "}
                       {r.players.join(", ")}
                     </div>
@@ -338,7 +351,7 @@ function Index() {
                 </li>
               ))}
               {otherRooms.length === 0 && (
-                <li className="rounded-lg border border-dashed border-foreground/10 p-6 text-center text-xs text-foreground/40">
+                <li className="rounded-lg border border-dashed border-foreground/10 p-6 text-center text-xs text-muted-foreground">
                   No private rooms. Create one to get started.
                 </li>
               )}
@@ -356,13 +369,13 @@ function Index() {
         {isAdmin && <SuggestionAdmin />}
 
         {profile?.banned && (
-          <p className="text-center text-xs font-bold text-red-400">
+          <p className="text-center text-xs font-bold text-destructive">
             Your account has been banned. You cannot join matches.
           </p>
         )}
 
         {isGuest && ready && (
-          <p className="text-center text-[11px] text-foreground/50">
+          <p className="text-center text-[11px] text-muted-foreground">
             Playing as guest — <Link to="/login" className="font-semibold text-primary underline-offset-4 hover:underline">create an account</Link> to save your loadout across devices.
           </p>
         )}

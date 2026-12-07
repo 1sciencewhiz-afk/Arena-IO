@@ -98,13 +98,13 @@ export function Armory({ loadout, update, isGuest }: Props) {
   const maxHpPreview = maxHp(loadout.upgrades || ZERO_UPGRADES);
 
   return (
-    <div className="space-y-4">
+    <div className="arcade-armory space-y-4">
       {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
       <fieldset disabled={saving} className="min-w-0 space-y-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-foreground/10 bg-foreground/5 p-4">
         <div>
-          <div className="text-xs uppercase tracking-wider text-foreground/60">Armory</div>
+          <div className="text-xs uppercase tracking-wider text-muted-foreground">Armory</div>
           <div className="text-sm text-foreground/70">
             Spend kill points on upgrades and new weapons. Set your hotbar before you drop in.
           </div>
@@ -120,7 +120,7 @@ export function Armory({ loadout, update, isGuest }: Props) {
       {/* Upgrades + roll */}
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
-          <h3 className="mb-2 text-xs uppercase tracking-wider text-foreground/60">Upgrades</h3>
+          <h3 className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Upgrades</h3>
           <ul className="space-y-2">
             {UPGRADE_DEFS.map((u) => {
               const lvl = loadout.upgrades[u.id] ?? 0;
@@ -132,7 +132,7 @@ export function Armory({ loadout, update, isGuest }: Props) {
                 <li key={u.id} className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-sm font-semibold">{u.name}</div>
-                    <div className="text-[10px] text-foreground/50">
+                    <div className="text-[10px] text-muted-foreground">
                       Lv {lvl}/{cap} · {u.desc}
                     </div>
                   </div>
@@ -146,8 +146,8 @@ export function Armory({ loadout, update, isGuest }: Props) {
         </div>
 
         <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
-          <h3 className="mb-2 text-xs uppercase tracking-wider text-foreground/60">Weapon Crate</h3>
-          <p className="mb-3 text-[11px] text-foreground/50">
+          <h3 className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Weapon Crate</h3>
+          <p className="mb-3 text-[11px] text-muted-foreground">
             Roll for a random weapon. Rarer weapons drop less often. You can carry 4 weapons; when full, pick one to replace.
           </p>
           <Button
@@ -191,7 +191,7 @@ export function Armory({ loadout, update, isGuest }: Props) {
       )}
 
       <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
-        <h3 className="mb-2 text-xs uppercase tracking-wider text-foreground/60">
+        <h3 className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">
           Your weapons ({carried.length}/{MAX_HOTBAR})
         </h3>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -213,8 +213,8 @@ export function Armory({ loadout, update, isGuest }: Props) {
       </div>
 
       <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
-        <h3 className="mb-1 text-xs uppercase tracking-wider text-foreground/60">Gear Store</h3>
-        <p className="mb-3 text-[11px] text-foreground/50">
+        <h3 className="mb-1 text-xs uppercase tracking-wider text-muted-foreground">Gear Store</h3>
+        <p className="mb-3 text-[11px] text-muted-foreground">
           Utility items you keep until used. Buy as many as you like. In a match press 5–0 (or tap the gear buttons) to use one.
         </p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -227,7 +227,7 @@ export function Armory({ loadout, update, isGuest }: Props) {
                   <div className="text-sm font-semibold">
                     {WEAPONS[id].name} <span className="font-mono text-xs text-primary">×{loadout.gear[id] ?? 0}</span>
                   </div>
-                  <div className="text-[10px] text-foreground/50">{GEAR_DESC[id]}</div>
+                  <div className="text-[10px] text-muted-foreground">{GEAR_DESC[id]}</div>
                 </div>
                 <Button size="sm" variant={can ? "default" : "secondary"} disabled={!can} onClick={() => buyGear(id)}>
                   Buy ({price})
@@ -239,7 +239,7 @@ export function Armory({ loadout, update, isGuest }: Props) {
       </div>
 
       {isGuest && (
-        <p className="text-center text-[11px] text-foreground/50">
+        <p className="text-center text-[11px] text-muted-foreground">
           Playing as guest — progress is saved on this device only.
         </p>
       )}

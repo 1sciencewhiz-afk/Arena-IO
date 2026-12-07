@@ -4,3 +4,4 @@
 - Serialize loadout saves and surface failures; never silently discard purchase or consumption updates.
 - Use Bun's built-in test runner for arena rule tests; no additional test dependency is needed.
 - Keep magazine timing and turret firing eligibility in browser-safe combat rules so the match loop and tests share the same decisions.
+- Keep arcade palette and motion in shared CSS tokens, with reduced-motion fallbacks; game visuals and controls remain independent of page styling.
